@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d4c41">
+<title>Mi Taller de Costura</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f7f4f1;--card:#fff;--ink:#302925;--muted:#786f69;--brand:#765548;--brand2:#a77b68;--line:#e9e1dc;--green:#287a52;--red:#b44949;--gold:#a56b16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--brand);color:white;padding:18px 18px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+header h1{font-size:21px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.85}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:68px;z-index:4}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:11px 15px;background:#f1eae5;color:var(--brand);font-weight:650;font-size:14px}
+nav button.active{background:var(--brand);color:white}
+main{max-width:1050px;margin:auto;padding:16px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:21px;margin:8px 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:-8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 2px 7px #30292508}
+.metric{font-size:25px;font-weight:750;margin-top:7px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d9cec7;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:75px;resize:vertical}
+button{cursor:pointer}button:disabled{opacity:.5}
+.btn{border:0;border-radius:10px;padding:12px 15px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;min-height:44px}
+.btn.secondary{background:#eee5df;color:var(--brand)}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.gold{background:var(--gold)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.list{display:grid;gap:9px;margin-top:12px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+.item strong{display:block}.item small{display:block;color:var(--muted);margin-top:3px}
+.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#f1eae5;color:var(--brand);font-weight:700}
+.tag.done{background:#e2f2e9;color:var(--green)}.tag.pending{background:#fff0d8;color:#8a5a0c}
+.search{margin:10px 0}.empty{padding:25px;text-align:center;color:var(--muted);background:#fff;border-radius:12px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.small{font-size:12px;color:var(--muted)}
+.ticket{background:#fff;color:#111;padding:20px;max-width:440px;margin:12px auto;border:1px dashed #888}
+.ticket h2{text-align:center}.ticket .center{text-align:center}.ticket table{width:100%;border-collapse:collapse}.ticket td{padding:7px 0;border-bottom:1px dashed #ccc}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(min-width:760px){main{padding:22px}nav{justify-content:center}}
+@media print{body{background:white}header,nav,main,.no-print,footer{display:none!important}#ticketPrint{display:block!important}.ticket{border:0;margin:0 auto;max-width:100%;}}
+</style>
+</head>
+<body>
+<header><h1>🧵 Mi Taller de Costura</h1><p>Clientes · Trabajos · Inventario · Caja</p></header>
+<nav id="nav">
+<button class="active" data-tab="inicio">Inicio</button><button data-tab="clientes">Clientes</button><button data-tab="ordenes">Trabajos</button><button data-tab="inventario">Inventario</button><button data-tab="caja">Caja</button><button data-tab="respaldo">Respaldo</button>
+</nav>
+<main>
+<section id="inicio" class="panel active">
+<h2>Resumen del taller</h2><p class="sub">Tu información se guarda en este dispositivo.</p>
+<div class="grid">
+<div class="card"><div class="muted">Clientes registrados</div><div class="metric" id="mClientes">0</div></div>
+<div class="card"><div class="muted">Trabajos pendientes</div><div class="metric" id="mPendientes">0</div></div>
+<div class="card"><div class="muted">Trabajos terminados</div><div class="metric" id="mTerminados">0</div></div>
+<div class="card"><div class="muted">Ingresos registrados</div><div class="metric" id="mIngresos">$0.00</div></div>
+</div>
+<div class="card" style="margin-top:13px"><strong>Accesos rápidos</strong><div class="actions"><button class="btn" onclick="showTab('ordenes')">＋ Nueva orden</button><button class="btn secondary" onclick="showTab('clientes')">＋ Nuevo cliente</button><button class="btn secondary" onclick="showTab('inventario')">＋ Producto</button></div></div>
+</section>
+
+<section id="clientes" class="panel">
+<h2>Clientes</h2>
+<div class="card">
+<strong id="clienteFormTitle">Registrar cliente</strong>
+<input type="hidden" id="clienteId">
+<div class="formgrid">
+<div><label>Nombre y apellido *</label><input id="cNombre" placeholder="Ej. María López"></div>
+<div><label>Teléfono / WhatsApp</label><input id="cTelefono" inputmode="tel" placeholder="09xxxxxxxx"></div>
+</div>
+<label>Notas</label><textarea id="cNotas" placeholder="Información adicional (opcional)"></textarea>
+<div class="actions"><button class="btn" onclick="guardarCliente()">Guardar cliente</button><button class="btn secondary" onclick="limpiarCliente()">Limpiar</button></div>
+</div>
+<input class="search" id="buscarCliente" placeholder="Buscar cliente..." oninput="renderClientes()">
+<div id="listaClientes" class="list"></div>
+</section>
+
+<section id="ordenes" class="panel">
+<h2>Órdenes de trabajo</h2>
+<div class="card">
+<strong id="ordenFormTitle">Registrar nueva prenda / trabajo</strong>
+<input type="hidden" id="ordenId">
+<div class="formgrid">
+<div><label>Cliente *</label><select id="oCliente"><option value="">Selecciona un cliente</option></select></div>
+<div><label>Fecha de ingreso</label><input type="date" id="oFecha"></div>
+<div><label>Fecha prometida de entrega</label><input type="date" id="oEntrega"></div>
+<div><label>Tipo de trabajo</label><select id="oServicio" onchange="sugerirPrecio()"><option value="">Selecciona</option><option>Cambio de cierre</option><option>Entubar pantalón</option><option>Reconstrucción de ropa</option><option>Confección de ropa</option><option>Basta / dobladillo</option><option>Ajuste de cintura</option><option>Otro arreglo</option></select></div>
+<div><label>Prenda</label><input id="oPrenda" placeholder="Ej. pantalón jean"></div>
+<div><label>Precio acordado ($) *</label><input id="oPrecio" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div><label>Abono recibido ($)</label><input id="oAbono" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Estado</label><select id="oEstado"><option>Pendiente</option><option>En proceso</option><option>Terminado</option><option>Entregado</option></select></div>
+</div>
+<label>Detalles / indicaciones</label><textarea id="oDetalle" placeholder="Color, medidas, tipo de cierre, observaciones..."></textarea>
+<div class="actions"><button class="btn" onclick="guardarOrden()">Guardar orden</button><button class="btn secondary" onclick="limpiarOrden()">Limpiar</button></div>
+</div>
+<div class="formgrid search"><div><input id="buscarOrden" placeholder="Buscar por cliente, prenda o número..." oninput="renderOrdenes()"></div><div><select id="filtroEstado" onchange="renderOrdenes()"><option value="">Todos los estados</option><option>Pendiente</option><option>En proceso</option><option>Terminado</option><option>Entregado</option></select></div></div>
+<div id="listaOrdenes" class="list"></div>
+</section>
+
+<section id="inventario" class="panel">
+<h2>Inventario y lista de precios</h2><p class="sub">Registra materiales, artículos para vender y servicios. Puedes editar precios y cantidades.</p>
+<div class="card">
+<strong id="productoFormTitle">Agregar producto o servicio</strong><input type="hidden" id="productoId">
+<div class="formgrid">
+<div><label>Nombre *</label><input id="pNombre" placeholder="Ej. Hilo negro"></div>
+<div><label>Tipo</label><select id="pTipo"><option>Producto</option><option>Servicio</option><option>Material</option></select></div>
+<div><label>Precio de venta ($) *</label><input id="pPrecio" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div><label>Costo de compra ($)</label><input id="pCosto" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div><label>Stock / cantidad</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
+<div><label>Stock mínimo</label><input id="pMinimo" type="number" min="0" step="1" value="0"></div>
+</div>
+<div class="actions"><button class="btn" onclick="guardarProducto()">Guardar artículo</button><button class="btn secondary" onclick="limpiarProducto()">Limpiar</button></div>
+</div>
+<input class="search" id="buscarProducto" placeholder="Buscar en inventario..." oninput="renderProductos()">
+<div id="listaProductos" class="list"></div>
+<hr>
+<div class="card">
+<strong>Registrar venta de artículo</strong>
+<div class="formgrid">
+<div><label>Artículo</label><select id="ventaProducto"></select></div>
+<div><label>Cantidad</label><input id="ventaCantidad" type="number" min="1" step="1" value="1"></div>
+</div>
+<label>Precio unitario ($)</label><input id="ventaPrecio" type="number" min="0" step="0.01">
+<div class="actions"><button class="btn green" onclick="registrarVenta()">Registrar venta</button></div>
+</div>
+</section>
+
+<section id="caja" class="panel">
+<h2>Caja y movimientos</h2>
+<div class="grid">
+<div class="card"><div class="muted">Total de ingresos</div><div class="metric" id="cIngresos">$0.00</div></div>
+<div class="card"><div class="muted">Total de gastos</div><div class="metric" id="cGastos">$0.00</div></div>
+<div class="card"><div class="muted">Saldo registrado</div><div class="metric" id="cSaldo">$0.00</div></div>
+</div>
+<div class="card" style="margin-top:13px">
+<strong>Agregar movimiento</strong>
+<div class="formgrid">
+<div><label>Tipo</label><select id="movTipo"><option>Ingreso</option><option>Gasto</option></select></div>
+<div><label>Concepto</label><input id="movConcepto" placeholder="Ej. compra de hilos"></div>
+<div><label>Valor ($)</label><input id="movValor" type="number" min="0.01" step="0.01"></div>
+<div><label>Fecha</label><input id="movFecha" type="date"></div>
+</div><div class="actions"><button class="btn" onclick="guardarMovimiento()">Guardar movimiento</button></div>
+</div>
+<div id="listaMovimientos" class="list"></div>
+</section>
+
+<section id="respaldo" class="panel">
+<h2>Copias de seguridad</h2>
+<div class="card">
+<strong>Exportar todos tus datos</strong><p class="muted">Descarga un archivo de respaldo. Guárdalo en Archivos/iCloud Drive o en otro lugar seguro. Hazlo regularmente.</p>
+<button class="btn green" onclick="exportarDatos()">Descargar copia de seguridad</button>
+<hr>
+<strong>Restaurar una copia</strong><p class="muted">Selecciona un respaldo JSON creado por esta aplicación. La restauración reemplazará los datos actuales.</p>
+<input type="file" id="archivoRespaldo" accept=".json,application/json">
+<div class="actions"><button class="btn gold" onclick="importarDatos()">Restaurar respaldo</button></div>
+<hr>
+<strong>Información</strong><p class="muted">Los datos se guardan en el navegador de este dispositivo. No se sincronizan automáticamente entre iPad, Android y computadora. Si borras los datos del navegador o cambias de dispositivo, restaura una copia de seguridad.</p>
+</div>
+</section>
+</main>
+<div id="ticketPrint" class="hidden"></div>
+<footer>Mi Taller de Costura · Aplicación local</footer>
+<script>
+const KEY='miTallerCostura_v1';
+let db={clientes:[],ordenes:[],productos:[],movimientos:[],contador:1};
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toFixed(2);
+const today=()=>new Date().toISOString().slice(0,10);
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)db={...db,...d}}catch(e){alert('No se pudieron leer los datos guardados. Importa un respaldo si tienes uno.')} }
+function save(){localStorage.setItem(KEY,JSON.stringify(db));refresh()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='ordenes')fillClientes();if(id==='inventario')fillProductos();window.scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
+function limpiarCliente(){['clienteId','cNombre','cTelefono','cNotas'].forEach(x=>$(x).value='');$('clienteFormTitle').textContent='Registrar cliente'}
+function guardarCliente(){let nombre=$('cNombre').value.trim();if(!nombre)return alert('Escribe el nombre del cliente.');let id=$('clienteId').value;let obj={id:id||uid(),nombre,telefono:$('cTelefono').value.trim(),notas:$('cNotas').value.trim()};if(id)db.clientes=db.clientes.map(x=>x.id===id?obj:x);else db.clientes.push(obj);save();limpiarCliente()}
+function editarCliente(id){let x=db.clientes.find(a=>a.id===id);if(!x)return;$('clienteId').value=x.id;$('cNombre').value=x.nombre;$('cTelefono').value=x.telefono;$('cNotas').value=x.notas;$('clienteFormTitle').textContent='Editar cliente';showTab('clientes');window.scrollTo(0,0)}
+function eliminarCliente(id){if(db.ordenes.some(o=>o.clienteId===id))return alert('Este cliente tiene órdenes asociadas. No se puede eliminar.');if(confirm('¿Eliminar este cliente?')){db.clientes=db.clientes.filter(x=>x.id!==id);save()}}
+function renderClientes(){let q=$('buscarCliente').value.toLowerCase();let a=db.clientes.filter(x=>(x.nombre+' '+x.telefono).toLowerCase().includes(q));$('listaClientes').innerHTML=a.length?a.map(x=>`<div class="item"><div><strong>${esc(x.nombre)}</strong><small>${esc(x.telefono||'Sin teléfono')} · ${db.ordenes.filter(o=>o.clienteId===x.id).length} trabajo(s)</small></div><div class="actions"><button class="btn secondary" onclick="editarCliente('${x.id}')">Editar</button><button class="btn red" onclick="eliminarCliente('${x.id}')">×</button></div></div>`).join(''):'<div class="empty">Todavía no hay clientes registrados.</div>'}
+function fillClientes(){let s=$('oCliente'),v=s.value;s.innerHTML='<option value="">Selecciona un cliente</option>'+db.clientes.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('');s.value=v}
+function limpiarOrden(){['ordenId','oCliente','oServicio','oPrenda','oPrecio','oDetalle'].forEach(x=>$(x).value='');$('oFecha').value=today();$('oEntrega').value='';$('oAbono').value='0';$('oEstado').value='Pendiente';$('ordenFormTitle').textContent='Registrar nueva prenda / trabajo';fillClientes()}
+function sugerirPrecio(){let s=db.productos.find(p=>p.tipo==='Servicio'&&p.nombre.toLowerCase()===$('oServicio').value.toLowerCase());if(s)$('oPrecio').value=s.precio}
+function guardarOrden(){let cid=$('oCliente').value,precio=Number($('oPrecio').value),abono=Number($('oAbono').value||0);if(!cid)return alert('Selecciona un cliente.');if(!Number.isFinite(precio)||precio<0)return alert('Ingresa un precio válido.');if(abono<0||abono>precio)return alert('El abono debe estar entre cero y el precio total.');let id=$('ordenId').value,old=db.ordenes.find(o=>o.id===id);let obj={id:id||uid(),numero:old?.numero||String(db.contador++).padStart(6,'0'),clienteId:cid,fecha:$('oFecha').value||today(),entrega:$('oEntrega').value,servicio:$('oServicio').value,prenda:$('oPrenda').value.trim(),precio,abono,estado:$('oEstado').value,detalle:$('oDetalle').value.trim()};if(id)db.ordenes=db.ordenes.map(o=>o.id===id?obj:o);else db.ordenes.unshift(obj);save();limpiarOrden();if(confirm('Orden guardada. ¿Deseas ver e imprimir el ticket?'))imprimirTicket(obj.id)}
+function editarOrden(id){let o=db.ordenes.find(x=>x.id===id);if(!o)return;fillClientes();$('ordenId').value=o.id;$('oCliente').value=o.clienteId;$('oFecha').value=o.fecha;$('oEntrega').value=o.entrega;$('oServicio').value=o.servicio;$('oPrenda').value=o.prenda;$('oPrecio').value=o.precio;$('oAbono').value=o.abono;$('oEstado').value=o.estado;$('oDetalle').value=o.detalle;$('ordenFormTitle').textContent='Editar orden #'+o.numero;showTab('ordenes');window.scrollTo(0,0)}
+function estadoOrden(id,estado){let o=db.ordenes.find(x=>x.id===id);if(o){o.estado=estado;save()}}
+function eliminarOrden(id){if(confirm('¿Eliminar esta orden?')){db.ordenes=db.ordenes.filter(x=>x.id!==id);save()}}
+function renderOrdenes(){let q=$('buscarOrden').value.toLowerCase(),f=$('filtroEstado').value;let a=db.ordenes.filter(o=>{let c=db.clientes.find(x=>x.id===o.clienteId);return(!f||o.estado===f)&&(o.numero+' '+(c?.nombre||'')+' '+o.prenda+' '+o.servicio).toLowerCase().includes(q)});$('listaOrdenes').innerHTML=a.length?a.map(o=>{let c=db.clientes.find(x=>x.id===o.clienteId)||{};return `<div class="item"><div style="min-width:0"><strong>Orden #${o.numero} · ${esc(c.nombre||'Cliente eliminado')}</strong><small>${esc(o.prenda||'Prenda no especificada')} · ${esc(o.servicio||'Trabajo')} · ${money(o.precio)} · Saldo ${money(o.precio-o.abono)}</small><small>Entrega: ${esc(o.entrega||'Sin fecha')} · <span class="tag ${o.estado==='Terminado'||o.estado==='Entregado'?'done':'pending'}">${esc(o.estado)}</span></small></div><div class="actions"><button class="btn secondary" onclick="imprimirTicket('${o.id}')">Ticket</button><button class="btn secondary" onclick="editarOrden('${o.id}')">Editar</button><button class="btn green" onclick="avisarWhatsApp('${o.id}')">WhatsApp</button><button class="btn red" onclick="eliminarOrden('${o.id}')">×</button></div></div>`}).join(''):'<div class="empty">No hay órdenes que coincidan.</div>'}
+function imprimirTicket(id){let o=db.ordenes.find(x=>x.id===id),c=db.clientes.find(x=>x.id===o?.clienteId)||{};if(!o)return;let saldo=o.precio-o.abono;$('ticketPrint').innerHTML=`<div class="ticket"><h2>🧵 Mi Taller de Costura</h2><p class="center">COMPROBANTE DE RECEPCIÓN</p><h2>Ticket #${o.numero}</h2><table><tr><td>Cliente</td><td>${esc(c.nombre||'')}</td></tr><tr><td>Teléfono</td><td>${esc(c.telefono||'')}</td></tr><tr><td>Fecha ingreso</td><td>${esc(o.fecha)}</td></tr><tr><td>Fecha entrega</td><td>${esc(o.entrega||'Por confirmar')}</td></tr><tr><td>Prenda</td><td>${esc(o.prenda)}</td></tr><tr><td>Trabajo</td><td>${esc(o.servicio)}</td></tr><tr><td>Detalles</td><td>${esc(o.detalle)}</td></tr><tr><td>Total</td><td><b>${money(o.precio)}</b></td></tr><tr><td>Abono</td><td>${money(o.abono)}</td></tr><tr><td>Saldo</td><td><b>${money(saldo)}</b></td></tr></table><p class="center">Conserve este ticket para retirar su prenda.</p><p class="center small">Gracias por su preferencia.</p></div>`;$('ticketPrint').classList.remove('hidden');setTimeout(()=>{window.print();$('ticketPrint').classList.add('hidden')},150)}
+function avisarWhatsApp(id){let o=db.ordenes.find(x=>x.id===id),c=db.clientes.find(x=>x.id===o?.clienteId);if(!c?.telefono)return alert('Este cliente no tiene teléfono registrado.');let phone=c.telefono.replace(/\D/g,'');if(phone.length===10&&phone.startsWith('0'))phone='593'+phone.slice(1);let msg=`Hola ${c.nombre}, te informamos que tu prenda (${o.prenda||o.servicio}) ya está lista para retirar. Tu ticket es el #${o.numero}. ¡Gracias por tu preferencia!`;window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
+function limpiarProducto(){['productoId','pNombre','pPrecio','pCosto'].forEach(x=>$(x).value='');$('pTipo').value='Producto';$('pStock').value='0';$('pMinimo').value='0';$('productoFormTitle').textContent='Agregar producto o servicio'}
+function guardarProducto(){let nombre=$('pNombre').value.trim(),precio=Number($('pPrecio').value);if(!nombre)return alert('Escribe el nombre.');if(!Number.isFinite(precio)||precio<0)return alert('Ingresa un precio válido.');let id=$('productoId').value,obj={id:id||uid(),nombre,tipo:$('pTipo').value,precio,costo:Number($('pCosto').value||0),stock:Number($('pStock').value||0),minimo:Number($('pMinimo').value||0)};if(id)db.productos=db.productos.map(p=>p.id===id?obj:p);else db.productos.push(obj);save();limpiarProducto()}
+function editarProducto(id){let p=db.productos.find(x=>x.id===id);if(!p)return;$('productoId').value=p.id;$('pNombre').value=p.nombre;$('pTipo').value=p.tipo;$('pPrecio').value=p.precio;$('pCosto').value=p.costo;$('pStock').value=p.stock;$('pMinimo').value=p.minimo;$('productoFormTitle').textContent='Editar artículo';window.scrollTo(0,0)}
+function eliminarProducto(id){if(confirm('¿Eliminar este artículo?')){db.productos=db.productos.filter(x=>x.id!==id);save()}}
+function renderProductos(){let q=$('buscarProducto').value.toLowerCase(),a=db.productos.filter(p=>(p.nombre+' '+p.tipo).toLowerCase().includes(q));$('listaProductos').innerHTML=a.length?a.map(p=>`<div class="item"><div><strong>${esc(p.nombre)} <span class="tag">${esc(p.tipo)}</span></strong><small>Precio: ${money(p.precio)} · Costo: ${money(p.costo)} · Stock: ${p.stock}${p.stock<=p.minimo?' · ⚠ Stock bajo':''}</small></div><div class="actions"><button class="btn secondary" onclick="editarProducto('${p.id}')">Editar</button><button class="btn red" onclick="eliminarProducto('${p.id}')">×</button></div></div>`).join(''):'<div class="empty">No hay productos registrados.</div>';fillProductos()}
+function fillProductos(){let s=$('ventaProducto'),v=s.value;s.innerHTML='<option value="">Selecciona artículo</option>'+db.productos.filter(p=>p.tipo!=='Servicio').map(p=>`<option value="${p.id}">${esc(p.nombre)} (stock ${p.stock})</option>`).join('');s.value=v}
+$('ventaProducto').addEventListener('change',()=>{let p=db.productos.find(x=>x.id===$('ventaProducto').value);if(p)$('ventaPrecio').value=p.precio});
+function registrarVenta(){let p=db.productos.find(x=>x.id===$('ventaProducto').value),q=Number($('ventaCantidad').value),precio=Number($('ventaPrecio').value);if(!p)return alert('Selecciona un artículo.');if(!Number.isInteger(q)||q<1)return alert('Cantidad no válida.');if(p.stock<q)return alert('No hay suficiente stock.');if(!Number.isFinite(precio)||precio<0)return alert('Precio no válido.');p.stock-=q;db.movimientos.unshift({id:uid(),tipo:'Ingreso',concepto:`Venta: ${p.nombre} x${q}`,valor:q*precio,fecha:today()});save();$('ventaCantidad').value=1;alert('Venta registrada y stock actualizado.')}
+function guardarMovimiento(){let tipo=$('movTipo').value,concepto=$('movConcepto').value.trim(),valor=Number($('movValor').value);if(!concepto||!Number.isFinite(valor)||valor<=0)return alert('Completa concepto y valor válido.');db.movimientos.unshift({id:uid(),tipo,concepto,valor,fecha:$('movFecha').value||today()});save();$('movConcepto').value='';$('movValor').value=''}
+function eliminarMovimiento(id){if(confirm('¿Eliminar movimiento?')){db.movimientos=db.movimientos.filter(x=>x.id!==id);save()}}
+function renderCaja(){let ing=db.movimientos.filter(x=>x.tipo==='Ingreso').reduce((s,x)=>s+x.valor,0),gas=db.movimientos.filter(x=>x.tipo==='Gasto').reduce((s,x)=>s+x.valor,0);$('cIngresos').textContent=money(ing);$('cGastos').textContent=money(gas);$('cSaldo').textContent=money(ing-gas);$('listaMovimientos').innerHTML=db.movimientos.length?db.movimientos.map(m=>`<div class="item"><div><strong>${esc(m.concepto)}</strong><small>${esc(m.fecha)} · ${m.tipo}</small></div><div><b style="color:${m.tipo==='Ingreso'?'var(--green)':'var(--red)'}">${m.tipo==='Ingreso'?'+':'−'}${money(m.valor)}</b> <button class="btn red" onclick="eliminarMovimiento('${m.id}')">×</button></div></div>`).join(''):'<div class="empty">Todavía no hay movimientos.</div>'}
+function refresh(){renderClientes();renderOrdenes();renderProductos();renderCaja();$('mClientes').textContent=db.clientes.length;$('mPendientes').textContent=db.ordenes.filter(o=>o.estado==='Pendiente'||o.estado==='En proceso').length;$('mTerminados').textContent=db.ordenes.filter(o=>o.estado==='Terminado').length;$('mIngresos').textContent=money(db.movimientos.filter(m=>m.tipo==='Ingreso').reduce((s,m)=>s+m.valor,0))}
+function exportarDatos(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo-mi-taller-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function importarDatos(){let f=$('archivoRespaldo').files[0];if(!f)return alert('Selecciona un archivo JSON.');if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.clientes)||!Array.isArray(d.ordenes)||!Array.isArray(d.productos)||!Array.isArray(d.movimientos))throw 0;db={...db,...d};save();alert('Respaldo restaurado correctamente.')}catch(e){alert('El archivo no es un respaldo válido de esta aplicación.')}};r.readAsText(f)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+load();$('oFecha').value=today();$('movFecha').value=today();refresh();fillClientes();fillProductos();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
